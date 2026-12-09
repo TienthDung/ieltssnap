@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>IELTS Snap — IELTS Collocations & Phrases</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Hỗ trợ đọc cả file .xls/.xlsx nhị phân lẫn TSV UTF-8 -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <!-- Nền khuếch tán nhẹ tạo chiều sâu cho lớp kính lỏng -->
+    <div class="ambient-canvas" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <div class="app-shell">
+        <!-- Thanh điều hướng kính nổi -->
+        <header class="glass-nav" id="top-nav">
+            <div class="nav-left">
+                <button id="btn-back" class="glass-btn btn-subtle hidden" type="button"
+                    aria-label="Quay lại danh sách ngày">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    <span>Tất cả ngày</span>
+                </button>
+                <div class="brand" id="brand-title" role="button" tabindex="0" aria-label="Về trang chủ">
+                    <span class="brand-name">IELTS Snap</span>
+                    <span class="brand-divider"></span>
+                    <span class="brand-sub">IELTS Collocations & Phrases</span>
+                </div>
+            </div>
+
+            <!-- Thanh Find trượt ngang từ icon kính lúp -->
+            <div class="nav-actions">
+                <div class="search-expandable" id="search-shell">
+                    <button id="btn-search-toggle" class="search-toggle-btn" type="button" aria-label="Tìm kiếm cụm từ"
+                        aria-expanded="false" aria-controls="global-search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+
+                    <div class="search-field-wrap">
+                        <input type="search" id="global-search" class="search-input"
+                            placeholder="Tìm cụm từ, nghĩa, paraphrase hoặc ngày..." autocomplete="off"
+                            spellcheck="false" />
+                        <button id="btn-search-close" class="search-close-btn" type="button" aria-label="Đóng tìm kiếm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- MÀN HÌNH 1: TỔNG QUAN CÁC BOX THEO NGÀY -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="hero-header">
+                    <div class="hero-copy">
+                        <h1>Small words, big bands</h1>
+                    </div>
+
+                    <div class="hero-metrics glass-panel">
+                        <div class="metric-item">
+                            <span class="metric-value" id="stat-total">0</span>
+                            <span class="metric-label">Tổng cụm từ</span>
+                        </div>
+                        <div class="metric-sep"></div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="stat-boxes">0</span>
+                            <span class="metric-label">Box theo ngày</span>
+                        </div>
+                        <div class="metric-sep"></div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="stat-mastered">0%</span>
+                            <span class="metric-label">Đã thuộc</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lưới các Box theo ngày -->
+                <div id="boxes-grid" class="boxes-grid"></div>
+
+                <!-- Kết quả tìm kiếm toàn cục -->
+                <div id="global-search-results" class="search-results hidden"></div>
+            </section>
+
+            <!-- MÀN HÌNH 2: KHÔNG GIAN HỌC TRONG TỪNG BOX NGÀY -->
+            <section id="view-study" class="view-section hidden">
+                <div class="study-header">
+                    <div>
+                        <div class="study-date-badge" id="study-date-label"></div>
+                        <h2 id="study-box-title"></h2>
+                        <p id="study-box-meta" class="muted-text"></p>
+                    </div>
+
+                    <!-- Apple Segmented Control (Desktop / Tablet) -->
+                    <div class="segmented-control glass-panel" role="tablist">
+                        <div class="segment-indicator" id="segment-indicator"></div>
+                        <button class="segment-btn active" data-mode="flashcard" role="tab" type="button">Thẻ
+                            nhớ</button>
+                        <button class="segment-btn" data-mode="list" role="tab" type="button">Danh sách</button>
+                        <button class="segment-btn" data-mode="context" role="tab" type="button">Ngữ cảnh</button>
+                    </div>
+                </div>
+
+                <!-- CHẾ ĐỘ 1: THẺ GHI NHỚ (FLASHCARD) -->
+                <div id="mode-flashcard" class="study-mode active">
+                    <div class="flashcard-stage">
+                        <div class="flashcard-progress">
+                            <span id="fc-counter">0 / 0</span>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="fc-progress-fill"></div>
+                            </div>
+                            <span id="fc-status-tag" class="card-state-tag">Chưa đánh dấu</span>
+                        </div>
+
+                        <div class="flashcard-perspective" id="flashcard-click-area">
+                            <div class="flashcard" id="flashcard-inner">
+                                <!-- Mặt trước -->
+                                <div class="card-face card-front glass-panel">
+                                    <div class="card-top-row">
+                                        <span class="pos-pill" id="fc-pos"></span>
+                                        <button class="glass-icon-btn" id="fc-speak" type="button"
+                                            title="Nghe phát âm (Anh - Anh)" aria-label="Phát âm">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="card-center">
+                                        <h3 class="term-display" id="fc-term"></h3>
+                                    </div>
+                                    <div class="card-bottom-hint">Chạm vào thẻ để lật xem nghĩa</div>
+                                </div>
+
+                                <!-- Mặt sau -->
+                                <div class="card-face card-back glass-panel">
+                                    <div class="card-top-row">
+                                        <span class="pos-pill" id="fc-pos-back"></span>
+                                        <span class="back-term-mini" id="fc-term-back"></span>
+                                    </div>
+                                    <div class="card-back-body">
+                                        <div class="detail-block">
+                                            <span class="detail-label">Nghĩa tiếng Việt</span>
+                                            <p class="meaning-display" id="fc-meaning"></p>
+                                        </div>
+                                        <div class="detail-block">
+                                            <span class="detail-label">Ngữ cảnh IELTS Reading</span>
+                                            <p class="example-display" id="fc-example"></p>
+                                        </div>
+                                        <div class="detail-block" id="fc-synonyms-wrap">
+                                            <span class="detail-label">Từ đồng nghĩa / Paraphrase</span>
+                                            <div class="synonyms-list" id="fc-synonyms"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flashcard-controls">
+                            <button id="fc-prev" class="glass-btn btn-subtle" type="button">Trước</button>
+                            <div class="review-actions">
+                                <button id="fc-mark-review" class="glass-btn btn-review" type="button">Cần ôn
+                                    lại</button>
+                                <button id="fc-mark-mastered" class="glass-btn btn-mastered" type="button">Đã
+                                    thuộc</button>
+                            </div>
+                            <button id="fc-next" class="glass-btn btn-subtle" type="button">Tiếp theo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHẾ ĐỘ 2: DANH SÁCH ĐỌC & CHE NGHĨA -->
+                <div id="mode-list" class="study-mode hidden">
+                    <div class="list-toolbar">
+                        <div class="filter-pills">
+                            <button class="filter-pill active" data-filter="all" type="button">Tất cả</button>
+                            <button class="filter-pill" data-filter="review" type="button">Cần ôn lại</button>
+                            <button class="filter-pill" data-filter="mastered" type="button">Đã thuộc</button>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-blur-meaning" />
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                            <span class="toggle-label">Che nghĩa để tự nhẩm</span>
+                        </label>
+                    </div>
+                    <div id="vocab-list-container" class="vocab-list"></div>
+                </div>
+
+                <!-- CHẾ ĐỘ 3: LUYỆN NGỮ CẢNH READING -->
+                <div id="mode-context" class="study-mode hidden">
+                    <div class="quiz-container glass-panel">
+                        <div class="quiz-top">
+                            <span id="quiz-progress">0 / 0</span>
+                            <span id="quiz-score" class="score-pill">Đúng: 0</span>
+                        </div>
+                        <p class="quiz-instruction">Chọn cụm từ phù hợp nhất với câu trích IELTS Reading:</p>
+                        <blockquote class="quiz-sentence" id="quiz-sentence"></blockquote>
+                        <p class="quiz-hint" id="quiz-hint"></p>
+                        <div class="quiz-options" id="quiz-options"></div>
+                        <div class="quiz-footer">
+                            <span id="quiz-feedback" class="quiz-feedback"></span>
+                            <button id="quiz-next" class="glass-btn btn-primary hidden" type="button">Câu tiếp
+                                theo</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- APPLE DESIGN MOBILE FLOATING LIQUID GLASS NAVIGATOR -->
+    <nav class="apple-mobile-nav" aria-label="Điều hướng di động">
+        <!-- Trạng thái 1: Khi đang ở Dashboard -->
+        <div class="mobile-dock-group" id="mobile-dock-dashboard">
+            <div class="mobile-dock-pill">
+                <button class="mobile-dock-tab active" data-mobile-nav="home" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.8"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.8"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.8"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.8"></rect>
+                    </svg>
+                    <span>Kho từ</span>
+                </button>
+                <button class="mobile-dock-tab" data-mobile-nav="latest" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                    </svg>
+                    <span>Học ngay</span>
+                </button>
+            </div>
+            <button class="mobile-dock-orb" id="mobile-dock-search" type="button" aria-label="Tìm kiếm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Trạng thái 2: Khi đang ở màn hình học (Study View) -->
+        <div class="mobile-dock-group hidden" id="mobile-dock-study">
+            <button class="mobile-dock-orb" id="mobile-dock-back" type="button" aria-label="Quay lại kho từ">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+
+            <div class="mobile-dock-pill has-indicator" role="tablist">
+                <div class="mobile-dock-indicator" id="mobile-segment-indicator"></div>
+                <button class="mobile-dock-tab active" data-mode="flashcard" role="tab" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                        <path d="M7 9h4"></path>
+                    </svg>
+                    <span>Thẻ nhớ</span>
+                </button>
+                <button class="mobile-dock-tab" data-mode="list" role="tab" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <circle cx="4" cy="6" r="1"></circle>
+                        <circle cx="4" cy="12" r="1"></circle>
+                        <circle cx="4" cy="18" r="1"></circle>
+                    </svg>
+                    <span>Danh sách</span>
+                </button>
+                <button class="mobile-dock-tab" data-mode="context" role="tab" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                    </svg>
+                    <span>Ngữ cảnh</span>
+                </button>
+            </div>
+
+            <button class="mobile-dock-orb" id="mobile-dock-search-study" type="button" aria-label="Tìm kiếm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Thông báo nổi tối giản (Toast) -->
+    <div id="toast" class="toast glass-panel" role="status" aria-live="polite"></div>
+</body>
+
+</html>
